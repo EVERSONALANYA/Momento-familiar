@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Momento Familiar</title>
+<meta name="claude:search" content="Prototipo de aplicativo móvil de agenda familiar en español. Se registran eventos de la semana, el asistente propone un momento sin celular en un horario libre con temas de conversación, hay tablero de tareas, un cuestionario de 10 ítems (pretest y postest) y una pantalla de resultados con comparación. Colores cálidos, pestañas inferiores como una app de celular.">
+<style>
+:root{--bg:#faf5ee;--card:#fff;--ink:#2b2622;--mut:#6f655c;--line:#e7dccd;--pri:#c2552d;--pri2:#9a3f1d;--ok:#2f7d62;--soft:#fbe9df;--teal:#1f6f78;--tealsoft:#dff0f1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1916;--card:#2a241f;--ink:#f3ebe1;--mut:#b5a898;--line:#40372f;--pri:#e5784e;--pri2:#f0946f;--ok:#5cc29f;--soft:#3a2a22;--teal:#6cc3cc;--tealsoft:#20373a}}
+:root[data-theme="dark"]{--bg:#1d1916;--card:#2a241f;--ink:#f3ebe1;--mut:#b5a898;--line:#40372f;--pri:#e5784e;--pri2:#f0946f;--ok:#5cc29f;--soft:#3a2a22;--teal:#6cc3cc;--tealsoft:#20373a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:18px 16px 6px;max-width:640px;margin:0 auto}
+.top h1{margin:0;font-size:22px;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:600;background:var(--soft);color:var(--pri2);border-radius:99px;padding:3px 10px;margin-top:8px}
+main{max-width:640px;margin:0 auto;padding:8px 16px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:17px}
+.card h3{margin:14px 0 6px;font-size:14px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:26px;line-height:1.1;color:var(--pri2)}
+.stat span{font-size:13px;color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--pri);color:#fff;font-weight:600}
+button.sec{background:var(--soft);color:var(--pri2)}
+button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .t{font-weight:600}
+.tag{font-size:12px;background:var(--tealsoft);color:var(--teal);border-radius:8px;padding:2px 8px;margin-left:6px;font-weight:600}
+.slot{border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.slot.on{border-color:var(--pri);background:var(--soft)}
+.topic{padding:10px 12px;background:var(--tealsoft);border-radius:12px;margin:6px 0;color:var(--ink)}
+.timer{font-size:48px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--pri2);margin:6px 0}
+.likert{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.likert input{position:absolute;opacity:0;width:1px;height:1px}
+.likert label{margin:0;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 0;color:var(--ink);font-weight:600;cursor:pointer;background:var(--bg)}
+.likert input:checked+label{background:var(--pri);color:#fff;border-color:var(--pri)}
+.likert input:focus-visible+label{outline:3px solid var(--teal);outline-offset:2px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td:first-child,th:first-child{text-align:left}
+.up{color:var(--ok);font-weight:700}.down{color:var(--pri2);font-weight:700}
+.note{font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:3px 0}
+.bar i{display:block;height:100%}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:640px;width:100%}
+nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;padding:8px 2px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="page"]{color:var(--pri)}
+.hide{display:none}
+textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:110px}
+</style>
+
+<header class="top">
+  <h1>Momento Familiar</h1>
+  <p>Agenda compartida y un rato sin celular, cada semana.</p>
+  <span class="badge" id="wk">Semana 1</span>
+</header>
+<main id="app"></main>
+<nav aria-label="Secciones"><div id="nav"></div></nav>
+
+<script>
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DIM=[['Intercambio de información cotidiana',[0,1,2,3]],['Expresión abierta de ideas y emociones',[4,5,6]],['Tiempo de diálogo compartido',[7,8,9]]];
+const ITEMS=['En mi familia nos avisamos de nuestros horarios y compromisos.','Cuando hay una tarea del hogar pendiente, sé quién debe hacerla.','Me entero a tiempo de los planes de mi familia.','Cuento a mi familia lo que me pasó durante el día.','Puedo decir lo que pienso a mis familiares sin temor.','Puedo contar a mi familia cuando algo me preocupa.','Mis familiares me escuchan cuando les hablo.','Conversamos en familia sin celulares ni televisión.','Hay al menos un momento de la semana en que estamos todos juntos.','Siento que tenemos tiempo suficiente para conversar en familia.'];
+const TOPICS=['¿Qué fue lo mejor y lo más difícil de tu semana?','¿Qué comida te gustaría que cocináramos juntos?','Cuéntanos algo que aprendiste esta semana.','¿Qué recuerdo de familia te hace reír?','¿Qué plan haríamos juntos si tuviéramos un día libre?','¿Qué te preocupa y cómo podemos ayudarte?','¿Qué costumbre de nuestra familia te gusta más?','¿Qué te gustaría que hiciéramos distinto en casa?','Cuéntanos de alguien a quien admiras y por qué.','¿Qué cosa pequeña te alegró el día de hoy?','¿Cómo nos organizamos mejor con las tareas de la casa?','Si pudieras pedir un deseo para la familia, ¿cuál sería?'];
+const KEY='momentoFamiliar.v1';
+let S;
+function blank(){const d=new Date();d.setHours(0,0,0,0);return{start:d.toISOString().slice(0,10),members:['Integrante 1','Integrante 2','Integrante 3','Integrante 4','Integrante 5'],events:[],tasks:[],dialogs:[],sugg:[],q:{},sample:false}}
+function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(blank(),JSON.parse(r)):blank()}catch(e){S=blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+let tab='inicio',timer=null,tStart=0,tick=null,pick=null,qState={m:0,t:'O1',a:{}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+function weekNo(){const a=new Date(S.start+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.max(1,Math.floor((b-a)/864e5/7)+1)}
+const tm=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+
+/* Asistente: bloques libres comunes (sin mensajes, solo horarios) */
+function freeSlots(){
+  const out=[];
+  for(let d=0;d<7;d++){
+    const busy=S.events.filter(e=>e.day===d).map(e=>[tm(e.s),tm(e.e)]).sort((a,b)=>a[0]-b[0]);
+    let cur=17*60;const end=21*60+30;
+    for(const[b0,b1]of busy){if(b0>cur&&b0-cur>=30)out.push({day:d,s:cur,e:b0});cur=Math.max(cur,b1)}
+    if(end-cur>=30)out.push({day:d,s:cur,e:end});
+  }
+  return out.map(o=>({day:o.day,s:o.s,e:Math.min(o.e,o.s+60),len:o.e-o.s})).sort((a,b)=>b.len-a.len||a.day-b.day).slice(0,3);
+}
+function topics(){const w=weekNo();if(S.ai&&S.ai.week===w)return S.ai.temas;return[0,1,2].map(i=>TOPICS[(w*3+i)%TOPICS.length])}
+let AI={loading:false,msg:''};
+
+/* Puntajes */
+function score(a){if(!a||a.length<10||a.some(v=>!v))return null;return{tot:a.reduce((x,y)=>x+y,0),dim:DIM.map(d=>d[1].reduce((x,i)=>x+a[i],0))}}
+function wilcoxon(d){
+  const nz=d.filter(x=>x!==0);const n=nz.length;if(!n)return null;
+  const ab=nz.map(Math.abs).map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);const rk=Array(n);
+  for(let i=0;i<n;){let j=i;while(j+1<n&&ab[j+1].v===ab[i].v)j++;const r=(i+j)/2+1;for(let k=i;k<=j;k++)rk[ab[k].i]=r;i=j+1}
+  const wp=nz.reduce((s,x,i)=>x>0?s+rk[i]:s,0);let c=0;
+  for(let m=0;m<(1<<n);m++){let w=0;for(let i=0;i<n;i++)if(m>>i&1)w+=rk[i];if(w>=wp-1e-9)c++}
+  return{n,wp,p:c/(1<<n)};
+}
+
+/* Vistas */
+const ICON={inicio:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',momento:'<path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/>',tareas:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',encuesta:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',result:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'};
+const TABS=[['inicio','Inicio'],['agenda','Agenda'],['momento','Momento'],['tareas','Tareas'],['encuesta','Cuestionario'],['result','Resultados']];
+function render(){
+  $('#wk').textContent='Semana '+weekNo()+(S.sample?' · datos de ejemplo':'');
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
+  $('#app').innerHTML=({inicio,agenda,momento,tareas,encuesta,result})[tab]();
+  bind();
+}
+function inicio(){
+  const w=weekNo();
+  const dl=S.dialogs.filter(d=>d.week===w);const ok=dl.filter(d=>d.min>=10).length;
+  const free=S.dialogs.reduce((s,d)=>s+d.min,0);
+  const done=S.tasks.filter(t=>t.done).length;
+  const acc=S.sugg.filter(x=>x.ok).length;
+  return `<div class="card"><h2>Esta semana</h2><div class="grid2">
+  <div class="stat"><b>${ok}</b><span>conversaciones de 10 min o más sin pantallas</span></div>
+  <div class="stat"><b>${free}</b><span>minutos sin celular en total</span></div>
+  <div class="stat"><b>${S.events.length}</b><span>eventos en la agenda</span></div>
+  <div class="stat"><b>${done}/${S.tasks.length}</b><span>tareas hechas</span></div></div>
+  <p class="mut">Sugerencias del asistente aceptadas: ${acc} de ${S.sugg.length}.</p>
+  <div class="row"><button data-go="momento">Ver el momento de la semana</button></div></div>
+  <div class="card"><h2>Cómo se usa</h2><ol class="mut" style="padding-left:20px;margin:0"><li>Cada integrante anota sus horarios en <b>Agenda</b>.</li><li>En <b>Momento</b> el asistente propone un horario libre para todos y tres temas.</li><li>Cuando se reúnan, dejen los celulares y pulsen <b>Empezar</b>.</li><li>Antes y después de las cuatro semanas, cada integrante llena el <b>Cuestionario</b>.</li></ol></div>
+  <div class="card"><h2>Privacidad</h2><p class="mut" style="margin:0">La app no guarda mensajes personales. Al asistente de IA solo se le envían bloques horarios libres, sin nombres ni mensajes. Los datos quedan en este dispositivo.</p></div>
+  <div class="note">Prototipo para el curso Seminario de Tesis I. El horario lo calcula la app con reglas. Los temas los puede generar un modelo de inteligencia artificial; si no hay conexión, se usan preguntas predefinidas (la versión de respaldo del proyecto).</div>
+  <div class="card"><h2>Datos</h2><p class="mut">Para probar la app puedes cargar datos de ejemplo. No son datos del estudio y se pueden borrar.</p><div class="row"><button class="sec sm" data-act="sample">Cargar ejemplo</button><button class="ghost sm" data-act="reset">Borrar todo</button></div>
+  <label for="st">Fecha de inicio del estudio (semana 1)</label><input id="st" type="date" value="${S.start}"></div>`;
+}
+function agenda(){
+  const opts=S.members.map((m,i)=>`<option value="${i}">${esc(m)}</option>`).join('');
+  const list=DAYS.map((d,i)=>{const ev=S.events.filter(e=>e.day===i).sort((a,b)=>tm(a.s)-tm(b.s));return ev.length?`<h3>${d}</h3>`+ev.map(e=>`<div class="item"><div><span class="t">${esc(e.title)}</span><span class="tag">${esc(S.members[e.who]||'Todos')}</span><div class="mut">${e.s} – ${e.e}</div></div><button class="ghost sm" data-del-ev="${e.id}" aria-label="Quitar ${esc(e.title)}">Quitar</button></div>`).join(''):''}).join('')||'<p class="mut">Aún no hay eventos.</p>';
+  return `<div class="card"><h2>Agregar evento</h2>
+  <label for="et">Qué</label><input id="et" placeholder="Ej.: clases, trabajo, misa" maxlength="40">
+  <div class="grid2"><div><label for="ed">Día</label><select id="ed">${DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></div><div><label for="ew">Quién</label><select id="ew">${opts}</select></div>
+  <div><label for="es">Desde</label><input id="es" type="time" value="18:00"></div><div><label for="ee">Hasta</label><input id="ee" type="time" value="19:00"></div></div>
+  <p class="mut" id="eerr" role="alert" style="color:var(--pri2)"></p>
+  <button data-act="addev">Guardar evento</button></div>
+  <div class="card"><h2>Semana</h2>${list}</div>`;
+}
+function momento(){
+  const fs=freeSlots();const tp=topics();
+  if(pick===null||pick>=fs.length)pick=0;
+  const run=timer!==null;
+  const slots=fs.length?fs.map((s,i)=>`<div class="slot ${i===pick?'on':''}"><label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--ink);font-size:15px"><input type="radio" name="sl" value="${i}" ${i===pick?'checked':''} style="width:22px;min-height:22px"><span><b>${DAYS[s.day]}</b> ${hm(s.s)} – ${hm(s.e)}<br><span class="mut">Libre para todos (${s.len} min disponibles)</span></span></label></div>`).join(''):'<p class="mut">No hay bloques libres de 30 minutos entre las 17:00 y las 21:30. Revisa la agenda o elige tú el horario.</p>';
+  const last=S.sugg.find(x=>x.week===weekNo());
+  return `<div class="card"><h2>Horario sugerido</h2><p class="mut">El asistente mira solo los horarios de la agenda (sin nombres ni mensajes) y propone el mejor rato en común, entre las 17:00 y las 21:30.</p>${slots}
+  <div class="row"><button data-act="accept" ${fs.length?'':'disabled'}>Aceptar este horario</button><button class="ghost" data-act="decline" ${fs.length?'':'disabled'}>Ahora no</button></div>
+  ${last?`<p class="mut">Esta semana: ${last.ok?'aceptaste':'rechazaste'} ${esc(last.txt)}.</p>`:''}</div>
+  <div class="card"><h2>Temas para conversar</h2>${S.ai&&S.ai.week===weekNo()?`<p style="margin:0 0 8px"><b>${esc(S.ai.mensaje)}</b></p>`:''}${tp.map(t=>`<div class="topic">${esc(t)}</div>`).join('')}
+  <div class="row" style="margin-top:10px"><button class="sec" data-act="ask" ${AI.loading?'disabled':''}>${AI.loading?'Pensando…':'Pedir sugerencia al asistente de IA'}</button></div>
+  <p class="mut" role="status">${AI.msg?esc(AI.msg):(S.ai&&S.ai.week===weekNo()?'Sugerido por el asistente de IA ('+esc(S.ai.modelo)+'). Solo recibió horarios libres, sin nombres ni mensajes.':'Ahora se muestran preguntas predefinidas. Son sugerencias; la familia decide si las usa.')}</p></div>
+  <div class="card"><h2>Momento sin celular</h2>
+  <div class="timer" id="tm" aria-live="off">${run?'':'00:00'}</div>
+  <p class="mut" style="text-align:center;margin:0 0 10px">Se cuenta como conversación a partir de 10 minutos.</p>
+  <div class="row" style="justify-content:center">${run?'<button data-act="stop">Terminamos</button>':'<button data-act="start">Empezar</button>'}</div>
+  <h3>Registrar a mano</h3><div class="row"><input id="mm" type="number" min="1" max="240" placeholder="Minutos" style="max-width:130px"><button class="sec" data-act="manual">Guardar</button></div>
+  <h3>Esta semana</h3>${S.dialogs.filter(d=>d.week===weekNo()).map(d=>`<div class="item"><span>${new Date(d.ts).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})} · ${d.min} min</span><span class="mut">${d.min>=10?'cuenta':'menos de 10 min'}</span></div>`).join('')||'<p class="mut">Todavía no hay registros.</p>'}</div>`;
+}
+function tareas(){
+  const opts=S.members.map((m,i)=>`<option value="${i}">${esc(m)}</option>`).join('');
+  return `<div class="card"><h2>Nueva tarea del hogar</h2><label for="tt">Tarea</label><input id="tt" maxlength="50" placeholder="Ej.: lavar los platos">
+  <label for="tw">Responsable</label><select id="tw">${opts}</select><div style="margin-top:10px"><button data-act="addtask">Agregar</button></div></div>
+  <div class="card"><h2>Tablero</h2>${S.tasks.map(t=>`<div class="item"><label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--ink);font-size:16px"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''} style="width:24px;min-height:24px"><span style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}<span class="tag">${esc(S.members[t.who])}</span></span></label><button class="ghost sm" data-del-task="${t.id}" aria-label="Quitar ${esc(t.title)}">Quitar</button></div>`).join('')||'<p class="mut">No hay tareas.</p>'}</div>`;
+}
+function encuesta(){
+  const k=qState.m+'|'+qState.t;const cur=S.q[k];
+  if(cur&&!qState.a.__edit)qState.a=Object.assign({},qState.a);
+  return `<div class="card"><h2>Cuestionario de comunicación familiar</h2>
+  <p class="mut">Anónimo. Cada integrante usa su código. Responde de 1 (nunca) a 5 (siempre).</p>
+  <div class="grid2"><div><label for="qm">Integrante</label><select id="qm">${S.members.map((m,i)=>`<option value="${i}" ${i==qState.m?'selected':''}>I${i+1}</option>`).join('')}</select></div>
+  <div><label for="qt">Momento</label><select id="qt"><option value="O1" ${qState.t==='O1'?'selected':''}>Antes (O1)</option><option value="O2" ${qState.t==='O2'?'selected':''}>Después (O2)</option></select></div></div>
+  ${cur?`<p class="note">Ya hay una respuesta guardada para I${+qState.m+1} en ${qState.t} (total ${score(cur).tot}). Si guardas de nuevo, se reemplaza.</p>`:''}</div>
+  <div class="card">${DIM.map(([dn,ids])=>`<h3>${dn}</h3>`+ids.map(i=>`<div class="q"><div id="qq${i}">${i+1}. ${ITEMS[i]}</div><div class="likert" role="radiogroup" aria-labelledby="qq${i}">${[1,2,3,4,5].map(v=>`<span><input type="radio" name="i${i}" id="i${i}_${v}" value="${v}" ${qState.a[i]==v?'checked':''}><label for="i${i}_${v}">${v}</label></span>`).join('')}</div><div class="scale"><span>Nunca</span><span>Siempre</span></div></div>`).join('')).join('')}
+  <p class="mut" id="qerr" role="alert" style="color:var(--pri2)"></p><button data-act="saveq">Guardar respuestas</button></div>
+  <div class="note">Los enunciados son una propuesta y se ajustarán tras la validación por tres expertos.</div>`;
+}
+function result(){
+  const rows=S.members.map((m,i)=>{const a=score(S.q[i+'|O1']),b=score(S.q[i+'|O2']);return{i,a,b}});
+  const both=rows.filter(r=>r.a&&r.b);
+  const diffs=both.map(r=>r.b.tot-r.a.tot);
+  const w=wilcoxon(diffs);
+  const mean=(f)=>both.length?(both.reduce((s,r)=>s+f(r),0)/both.length):null;
+  const f1=x=>x===null?'—':x.toFixed(1);
+  const table=`<table><thead><tr><th>Integrante</th><th>O1</th><th>O2</th><th>Cambio</th></tr></thead><tbody>${rows.map(r=>{const d=r.a&&r.b?r.b.tot-r.a.tot:null;return `<tr><td>I${r.i+1}</td><td>${r.a?r.a.tot:'—'}</td><td>${r.b?r.b.tot:'—'}</td><td class="${d>0?'up':d<0?'down':''}">${d===null?'—':(d>0?'+':'')+d}</td></tr>`}).join('')}</tbody></table>`;
+  const dims=DIM.map(([n],j)=>{const a=mean(r=>r.a.dim[j]),b=mean(r=>r.b.dim[j]);const mx=DIM[j][1].length*5;return `<div style="margin:10px 0"><div style="font-size:14px">${n}</div><div class="bar"><i style="width:${a?a/mx*100:0}%;background:var(--mut)"></i></div><div class="bar"><i style="width:${b?b/mx*100:0}%;background:var(--pri)"></i></div><div class="mut" style="font-size:12px">Antes ${f1(a)} · Después ${f1(b)} (máx. ${mx})</div></div>`}).join('');
+  const wk=[...new Set(S.dialogs.map(d=>d.week))].sort((a,b)=>a-b);
+  const wkT=wk.length?`<table><thead><tr><th>Semana</th><th>Conversaciones ≥10 min</th><th>Minutos</th></tr></thead><tbody>${wk.map(x=>`<tr><td>${x}</td><td>${S.dialogs.filter(d=>d.week===x&&d.min>=10).length}</td><td>${S.dialogs.filter(d=>d.week===x).reduce((s,d)=>s+d.min,0)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Sin registros de momentos.</p>';
+  const csv='integrante,momento,total,dim1,dim2,dim3,'+ITEMS.map((_,i)=>'i'+(i+1)).join(',')+'\n'+Object.keys(S.q).sort().map(k=>{const[m,t]=k.split('|'),a=S.q[k],s=score(a);return`I${+m+1},${t},${s?s.tot:''},${s?s.dim.join(','):',,'},${a.join(',')}`}).join('\n');
+  return `<div class="card"><h2>Cuestionario: antes y después</h2>${table}
+  <p class="mut">Promedio del total (10 a 50): antes ${f1(mean(r=>r.a.tot))}, después ${f1(mean(r=>r.b.tot))}. Integrantes con ambas mediciones: ${both.length} de ${S.members.length}.</p>
+  <h3>Por dimensión</h3>${dims}<div class="row mut" style="font-size:12px"><span><i style="display:inline-block;width:10px;height:10px;background:var(--mut);border-radius:3px"></i> Antes</span><span><i style="display:inline-block;width:10px;height:10px;background:var(--pri);border-radius:3px"></i> Después</span></div></div>
+  <div class="card"><h2>Prueba de Wilcoxon (exacta, unilateral)</h2>${w?`<p style="margin:0">Diferencias distintas de cero: <b>${w.n}</b> · W⁺ = <b>${w.wp}</b> · p = <b>${w.p.toFixed(4)}</b></p><p class="mut">${w.p<0.05?'p es menor que 0.05: se rechaza H0.':'p no es menor que 0.05: no se rechaza H0.'}</p>`:'<p class="mut">Se necesita al menos un integrante con pretest y postest.</p>'}
+  <div class="note">Con 5 integrantes el valor más pequeño posible es p = 0.0313, y solo se alcanza si los 5 mejoran. Es un resultado exploratorio de un solo grupo sin control y no se generaliza.</div></div>
+  <div class="card"><h2>Momentos sin celular</h2>${wkT}</div>
+  <div class="card"><h2>Exportar</h2><p class="mut">Copia las respuestas para pasarlas a una hoja de cálculo.</p><textarea id="csv" readonly aria-label="Datos en formato CSV">${esc(csv)}</textarea><div style="margin-top:8px"><button class="sec sm" data-act="copy">Copiar</button> <span class="mut" id="cp"></span></div></div>`;
+}
+
+/* Acciones */
+function bind(){
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=b.dataset.go;render();scrollTo(0,0)});
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+  document.querySelectorAll('[data-del-ev]').forEach(b=>b.onclick=()=>{S.events=S.events.filter(e=>e.id!==b.dataset.delEv);save();render()});
+  document.querySelectorAll('[data-del-task]').forEach(b=>b.onclick=()=>{S.tasks=S.tasks.filter(e=>e.id!==b.dataset.delTask);save();render()});
+  document.querySelectorAll('[data-task]').forEach(b=>b.onchange=()=>{const t=S.tasks.find(x=>x.id===b.dataset.task);t.done=b.checked;save();render()});
+  document.querySelectorAll('input[name=sl]').forEach(r=>r.onchange=()=>{pick=+r.value;render()});
+  const st=$('#st');if(st)st.onchange=()=>{if(st.value){S.start=st.value;save();render()}};
+  const qm=$('#qm');if(qm){qm.onchange=()=>{qState={m:+qm.value,t:qState.t,a:Object.assign({},S.q[qm.value+'|'+qState.t]||{})};render()};$('#qt').onchange=e=>{qState={m:qState.m,t:e.target.value,a:Object.assign({},S.q[qState.m+'|'+e.target.value]||{})};render()};
+    document.querySelectorAll('.likert input').forEach(r=>r.onchange=()=>{qState.a[+r.name.slice(1)]=+r.value})}
+  if(timer!==null&&$('#tm')){clearInterval(tick);const f=()=>{const s=Math.floor((Date.now()-tStart)/1000);$('#tm')&&($('#tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};f();tick=setInterval(f,1000)}
+}
+async function ask(){
+  AI={loading:true,msg:''};render();
+  const slots=freeSlots().map(s=>({dia:DAYS[s.day],desde:hm(s.s),hasta:hm(s.e)}));
+  try{
+    const r=await fetch('/api/asistente',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slots,semana:weekNo(),aceptadas:S.sugg.filter(x=>x.ok).length})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||'error');
+    S.ai={week:weekNo(),mensaje:j.mensaje,temas:j.temas,modelo:j.modelo};save();AI={loading:false,msg:''};
+  }catch(e){AI={loading:false,msg:'No se pudo contactar al asistente de IA. Se usan las preguntas predefinidas.'}}
+  render();
+}
+function logDialog(min){S.dialogs.push({ts:Date.now(),week:weekNo(),min});save()}
+function act(a){
+  if(a==='addev'){const t=$('#et').value.trim(),s=$('#es').value,e=$('#ee').value;
+    if(!t||!s||!e){$('#eerr').textContent='Completa el nombre y las horas.';return}
+    if(tm(e)<=tm(s)){$('#eerr').textContent='La hora final debe ser después de la inicial.';return}
+    S.events.push({id:uid(),title:t,day:+$('#ed').value,who:+$('#ew').value,s,e});save();render()}
+  else if(a==='addtask'){const t=$('#tt').value.trim();if(!t)return;S.tasks.push({id:uid(),title:t,who:+$('#tw').value,done:false});save();render()}
+  else if(a==='accept'||a==='decline'){const fs=freeSlots(),s=fs[pick];if(!s)return;
+    const txt=`${DAYS[s.day].toLowerCase()} de ${hm(s.s)} a ${hm(s.e)}`;
+    S.sugg=S.sugg.filter(x=>x.week!==weekNo());S.sugg.unshift({week:weekNo(),ok:a==='accept',txt});
+    if(a==='accept'&&!S.events.some(e=>e.day===s.day&&e.s===hm(s.s)&&e.title==='Momento familiar'))S.events.push({id:uid(),title:'Momento familiar',day:s.day,who:0,s:hm(s.s),e:hm(s.e)});
+    save();render()}
+  else if(a==='ask'){ask()}
+  else if(a==='start'){timer=1;tStart=Date.now();render()}
+  else if(a==='stop'){const m=Math.max(1,Math.round((Date.now()-tStart)/60000));clearInterval(tick);timer=null;logDialog(m);render()}
+  else if(a==='manual'){const v=Math.round(+$('#mm').value);if(v>=1&&v<=240){logDialog(v);render()}}
+  else if(a==='saveq'){const miss=ITEMS.map((_,i)=>i).filter(i=>!qState.a[i]);
+    if(miss.length){$('#qerr').textContent='Falta responder: '+miss.map(i=>i+1).join(', ');return}
+    S.q[qState.m+'|'+qState.t]=ITEMS.map((_,i)=>qState.a[i]);save();
+    const nm=qState.m<S.members.length-1?qState.m+1:qState.m;qState={m:nm,t:qState.t,a:Object.assign({},S.q[nm+'|'+qState.t]||{})};render();scrollTo(0,0)}
+  else if(a==='copy'){const ta=$('#csv');ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('#cp').textContent=ok?'Copiado.':'Selecciona el texto y cópialo.'}
+  else if(a==='sample'){sample()}
+  else if(a==='reset'){if($('#rs')){S=blank();save();qState={m:0,t:'O1',a:{}};render()}else{const b=document.querySelector('[data-act=reset]');b.id='rs';b.textContent='Pulsa otra vez para confirmar'}}
+}
+function sample(){
+  S=blank();S.sample=true;const d=new Date();d.setDate(d.getDate()-21);S.start=d.toISOString().slice(0,10);
+  const ev=[['Clases',0,'07:00','13:00'],['Trabajo',1,'08:00','18:30'],['Clases',2,'14:00','19:00'],['Trabajo',3,'08:00','17:30'],['Reunión',4,'18:00','20:00']];
+  ev.forEach((e,i)=>S.events.push({id:uid(),title:e[0],day:e[1],who:i%5,s:e[2],e:e[3]}));
+  S.tasks=[{id:uid(),title:'Lavar los platos',who:0,done:true},{id:uid(),title:'Sacar la basura',who:2,done:false},{id:uid(),title:'Barrer la sala',who:3,done:false}];
+  S.dialogs=[{w:1,m:15},{w:1,m:20},{w:2,m:25},{w:3,m:30},{w:3,m:12}].map(x=>({ts:Date.now()-(4-x.w)*6048e5,week:x.w,min:x.m}));
+  const o1=[[2,3,2,3,2,2,3,2,3,2],[3,3,3,4,3,3,3,2,3,3],[2,2,3,2,3,2,2,2,3,2],[3,4,3,3,3,3,4,3,3,2],[2,3,3,3,2,3,3,2,2,3]];
+  o1.forEach((a,i)=>{S.q[i+'|O1']=a;S.q[i+'|O2']=a.map((v,j)=>Math.min(5,v+((i+j)%3===0?2:1)))});
+  save();render();
+}
+render();
+</script>
+</body>
+</html>
